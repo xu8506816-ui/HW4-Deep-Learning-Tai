@@ -16,7 +16,7 @@ try:
 except Exception:
     HAS_CANVAS = False
 
-st.set_page_config(page_title="MNIST Neural Network Designer", layout="wide")
+st.set_page_config(page_title="MNIST 神經網路設計器", layout="wide")
 np.random.seed(42)
 
 
@@ -89,90 +89,90 @@ def ensure_state():
 
 def main():
     ensure_state()
-    st.title("Design your MNIST neural network (Streamlit)")
-    st.write("A Streamlit recreation of the dense-network notebook: adjust the architecture, train, and test on MNIST.")
+    st.title("設計你的 MNIST 神經網路 (Streamlit)")
+    st.write("這是密集層筆記本的 Streamlit 版本：調整網路架構、訓練並在 MNIST 上測試。")
 
     (x_train_img, y_train_raw, x_train, y_train), (x_test_img, y_test_raw, x_test, y_test) = load_data()
-    st.info(f"Training samples: {len(x_train)} | Test samples: {len(x_test)}")
+    st.info(f"訓練樣本數：{len(x_train)} | 測試樣本數：{len(x_test)}")
 
     with st.sidebar:
-        st.header("Network architecture")
-        n1 = st.slider("Hidden layer 1 units", min_value=4, max_value=512, value=20, step=1)
-        n2 = st.slider("Hidden layer 2 units", min_value=4, max_value=512, value=20, step=1)
-        n3 = st.slider("Hidden layer 3 units", min_value=4, max_value=512, value=20, step=1)
+        st.header("網路結構")
+        n1 = st.slider("隱藏層 1 神經元數", min_value=4, max_value=512, value=20, step=1)
+        n2 = st.slider("隱藏層 2 神經元數", min_value=4, max_value=512, value=20, step=1)
+        n3 = st.slider("隱藏層 3 神經元數", min_value=4, max_value=512, value=20, step=1)
 
-        st.header("Training settings")
+        st.header("訓練設定")
         lr = st.select_slider(
-            "Learning rate",
+            "學習率",
             options=[0.001, 0.005, 0.01, 0.02, 0.05, 0.087, 0.1, 0.2, 0.3],
             value=0.087,
         )
-        epochs = st.number_input("Epochs", min_value=1, max_value=50, value=10, step=1)
-        batch_size = st.select_slider("Batch size", options=[32, 64, 100, 128, 256], value=100)
-        validation_split = st.slider("Validation split", min_value=0.05, max_value=0.2, value=0.1, step=0.01)
+        epochs = st.number_input("訓練輪數", min_value=1, max_value=50, value=10, step=1)
+        batch_size = st.select_slider("批次大小", options=[32, 64, 100, 128, 256], value=100)
+        validation_split = st.slider("驗證比例", min_value=0.05, max_value=0.2, value=0.1, step=0.01)
 
         st.divider()
-        train_btn = st.button("Train / retrain", type="primary")
+        train_btn = st.button("訓練 / 重新訓練", type="primary")
 
     cols = st.columns(2)
     with cols[0]:
-        st.subheader("Training sample preview")
-        idx = st.slider("Choose a training image", min_value=0, max_value=len(x_train_img) - 1, value=0, key="train_idx")
+        st.subheader("訓練樣本預覽")
+        idx = st.slider("選擇一張訓練影像", min_value=0, max_value=len(x_train_img) - 1, value=0, key="train_idx")
         st.image(x_train_img[idx], width=200, clamp=True)
-        st.caption(f"Label: {y_train_raw[idx]}")
+        st.caption(f"標籤：{y_train_raw[idx]}")
 
     with cols[1]:
-        st.subheader("Model summary")
+        st.subheader("模型摘要")
         if st.session_state.model is not None:
             st.text(format_summary(st.session_state.model))
         else:
-            st.info("Train a model to see the Keras summary.")
+            st.info("訓練模型後即可查看 Keras 摘要。")
 
     if train_btn:
         params = {"n1": n1, "n2": n2, "n3": n3, "lr": float(lr), "epochs": epochs, "batch_size": batch_size, "validation_split": float(validation_split)}
-        with st.spinner("Training model..."):
+        with st.spinner("模型訓練中..."):
             train_and_store(params, x_train, y_train)
-        st.success("Training complete.")
+        st.success("訓練完成。")
 
     model = st.session_state.model
     history = st.session_state.history
 
     if history:
-        st.subheader("Training curves")
+        st.subheader("訓練曲線")
         fig, axes = plt.subplots(1, 2, figsize=(10, 3))
-        axes[0].plot(history.get("loss", []), label="loss")
+        axes[0].plot(history.get("loss", []), label="訓練損失")
         if "val_loss" in history:
-            axes[0].plot(history["val_loss"], label="val_loss")
-        axes[0].set_title("Loss")
+            axes[0].plot(history["val_loss"], label="驗證損失")
+        axes[0].set_title("損失")
         axes[0].legend()
-        axes[1].plot(history.get("accuracy", []), label="accuracy")
+        axes[1].plot(history.get("accuracy", []), label="訓練準確率")
         if "val_accuracy" in history:
-            axes[1].plot(history["val_accuracy"], label="val_accuracy")
-        axes[1].set_title("Accuracy")
+            axes[1].plot(history["val_accuracy"], label="驗證準確率")
+        axes[1].set_title("準確率")
         axes[1].legend()
         st.pyplot(fig)
 
     if model is not None:
-        st.subheader("Evaluate on test set")
+        st.subheader("測試集評估")
         loss, acc = model.evaluate(x_test, y_test, verbose=0)
         cols_eval = st.columns(3)
-        cols_eval[0].metric("Test accuracy", f"{acc * 100:.2f}%")
-        cols_eval[1].metric("Test loss", f"{loss:.4f}")
+        cols_eval[0].metric("測試準確率", f"{acc * 100:.2f}%")
+        cols_eval[1].metric("測試損失", f"{loss:.4f}")
         cols_eval[2].write("")
 
-        st.subheader("Try a test image")
-        test_idx = st.slider("Pick a test image", min_value=0, max_value=len(x_test_img) - 1, value=0, key="test_idx")
+        st.subheader("試一張測試影像")
+        test_idx = st.slider("選擇測試影像", min_value=0, max_value=len(x_test_img) - 1, value=0, key="test_idx")
         probs = predict_dataframe(model, x_test[test_idx : test_idx + 1])
         show_cols = st.columns([1, 2])
         with show_cols[0]:
             st.image(x_test_img[test_idx], width=200, clamp=True)
-            st.caption(f"Ground truth: {y_test_raw[test_idx]}")
+            st.caption(f"正確答案：{y_test_raw[test_idx]}")
         with show_cols[1]:
             st.bar_chart(probs.set_index("label"))
 
-        st.subheader("Draw a digit")
+        st.subheader("手寫數字試試看")
         if not HAS_CANVAS:
-            st.info("Install streamlit-drawable-canvas to enable drawing (pip install streamlit-drawable-canvas).")
+            st.info("安裝 streamlit-drawable-canvas 後可啟用手寫繪圖（pip install streamlit-drawable-canvas）。")
         else:
             canvas_result = st_canvas(
                 fill_color="#000000",
@@ -194,7 +194,7 @@ def main():
                     with cols_draw[1]:
                         st.bar_chart(draw_probs.set_index("label"))
     else:
-        st.warning("Set your parameters and train the model to start evaluating and predicting.")
+        st.warning("請先設定參數並訓練模型，再開始評估與預測。")
 
 
 if __name__ == "__main__":
