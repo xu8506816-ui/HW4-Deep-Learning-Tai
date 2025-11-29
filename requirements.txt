@@ -1,0 +1,6 @@
+streamlit>=1.38
+tensorflow==2.20.0
+pandas>=2.2
+matplotlib>=3.8
+pillow>=10.3
+streamlit-drawable-canvas>=0.9
